@@ -1,0 +1,17 @@
+export const products = [
+  {
+    id: 1,
+    name: "Laptop",
+    price: 999,
+  },
+  {
+    id: 2,
+    name: "Mouse",
+    price: 25,
+  },
+  {
+    id: 3,
+    name: "Keyboard",
+    price: 80,
+  },
+];

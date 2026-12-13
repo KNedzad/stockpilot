@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+sesion_log.txt
+.vscode/
+.idea/
+
+*.log
