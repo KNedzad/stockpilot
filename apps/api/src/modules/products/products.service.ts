@@ -1,7 +1,11 @@
 import { products } from "./products.data.js";
+import { prisma } from "../../prisma/prisma.js";
 
-export const getAllProducts = () => {
-  return products;
+
+
+
+export const getAllProducts = async () => {
+  return prisma.product.findMany();
 };
 
 export const findProductById = (

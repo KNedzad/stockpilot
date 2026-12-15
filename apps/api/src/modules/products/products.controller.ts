@@ -2,11 +2,12 @@ import { Request, Response } from "express";
 import { getAllProducts, findProductById, addProduct, deleteProductById, updateProductById, } from "./products.service.js";
 import { request } from "node:http";
 
-export const getProducts = (
+export const getProducts = async (
   _request: Request,
   response: Response
 ) => {
-   const products = getAllProducts();
+   const products = await getAllProducts();
+
   response.json(products);  
 };
 export const getProductsById = (
@@ -15,7 +16,7 @@ export const getProductsById = (
 ) => {
     
    const id = Number(request.params.id);
-   if (Number.isNaN(id)){
+   if (Number.isNaN(id) || !Number.isInteger(id)){
      return response.status(400).json({
      message: "400 Bad Request",
     });
