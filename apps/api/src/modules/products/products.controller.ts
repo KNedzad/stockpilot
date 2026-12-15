@@ -10,79 +10,73 @@ export const getProducts = async (
 
   response.json(products);  
 };
-export const getProductsById = (
+ export const getProductsById = async (
   request: Request,
   response: Response
-) => {
-    
-   const id = Number(request.params.id);
-   if (Number.isNaN(id) || !Number.isInteger(id)){
-     return response.status(400).json({
-     message: "400 Bad Request",
-    });
-   }
-   const product = findProductById(id);
+) => {  
+    const id = Number(request.params.id);
+        if (Number.isNaN(id) ||  id <= 0) {
+        return response.status(400).json({
+                message: "Invalid product id",
+     });
+    }
+    const product = await findProductById(id);
     if (!product) {
-    return response.status(404).json({
-      message: "Product not found",
-    });
-  }
-   response.json(product);  
-};
-export const createProduct = (
+      return response.status(404).json({
+        message: "Product not found",
+      });
+    }
+    response.json(product);
+}
+export const createProduct = async (
+    request: Request,
+    response: Response
+) => {
+    const { name, price } = request.body;
+    if (!name || !price) {
+        return response.status(400).json({
+            message: "Name and price are required",
+        });
+    }
+    response.status(201).json(await addProduct(name, price));
+}
+
+export const deleteProduct = async (
   request: Request,
   response: Response
 ) => {
-  const { name, price } = request.body;
-
-  const product = addProduct(
-    name,
-    price
-  );
-
-  response.status(201).json(product);
-};
-
-export const deleteProduct = (
-  request: Request,
-  response: Response
-) => {
- const id = Number(request.params.id);
-   if (Number.isNaN(id)){
-     return response.status(400).json({
-     message: "400 Bad Request",
-    });
-   }
-   
-   const product = deleteProductById(id);
+  const id = Number(request.params.id);
+    if (Number.isNaN(id) || id <= 0) {
+        return response.status(400).json({
+            message: "Invalid product id",
+        });
+    }
+    const product = await findProductById(id);
     if (!product) {
-    return response.status(404).json({
-      message: "Product not found",
-    });
-  }
-   response.json(product);
-};
+        return response.status(404).json({
+            message: "Product not found",
+        });
+    }   
+     response.json(await deleteProductById(id)); 
+}
 
-export const updateProduct = (
+export const updateProduct = async (
   request: Request,
   response: Response
 ) => {
- const id = Number(request.params.id);
-   if (Number.isNaN(id)){
-     return response.status(400).json({
-     message: "Invalid product id",
-    });
-   }
-   const { name, price } = request.body;
-   const product = updateProductById(
-    id,
-    name,
-    price
-   );
+  const id = Number(request.params.id);
+    if (Number.isNaN(id) || id <= 0) {
+        return response.status(400).json({
+            message: "Invalid product id",
+        });
+    }
+    const { name, price } = request.body;
+    const product = await findProductById(id);
     if (!product) {
-    return response.status(404).json({
-      message: "Product not found",
-    });
-  }
-   response.json(product);
-};
+        return response.status(404).json({
+            message: "Product not found",
+        });
+    }
+    response.json(await updateProductById(id, name, price));
+}
+

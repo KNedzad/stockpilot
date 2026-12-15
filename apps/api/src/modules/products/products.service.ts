@@ -8,68 +8,97 @@ export const getAllProducts = async () => {
   return prisma.product.findMany();
 };
 
-export const findProductById = (
+export const findProductById = async (
   id: number
-) => {   
-  return products.find(
-    (product) => product.id === id
-  );
-};
+) => { 
+    return prisma.product.findUnique({
+      where: {
+        id: id,
+      },
+    });
+ }
 
-export const addProduct = (
+export const addProduct = async (
   name: string,
   price: number
 ) => {
-  // ovde ide logika
-  const ids = products.map(
-  (product) => product.id);
-
-  const maxId = Math.max(...ids);
-  const newId = maxId + 1;
-  const newProduct = {
-    id: maxId + 1,
-    name,
-    price,
-  };
-
-  products.push(newProduct);
+  const newProduct = await prisma.product.create({
+    data: {
+        name,
+        price,
+    },
+  });   
   return newProduct;
-};
+}
 
-export const deleteProductById = (
-     id: number
-) => {   
-const product = products.find(
-  (product) => product.id === id);
+export const deleteProductById = async (
+  id: number
+    ) => {
+        const product = await prisma.product.findUnique({
+            where: {
+                id: id,
+            },
+        });
+        if (!product) {
+            return undefined;
+        }   
 
-const index = products.findIndex(
-  (product) => product.id === id);
+        await prisma.product.delete({
+            where: {
+                id: id,
+            },
+        });
+        return product; 
+}
 
-products.splice(index, 1);
-
-return product;   
-};
-
-export const updateProductById = (
-    id: number,
-    name: string,
+export const updateProductById = async (
+  id: number,
+  name: string,
     price: number
+) => {
+    const product = await prisma.product.findUnique({
+        where: {    
+            id: id,
+        },
+    });
+    if (!product) {
+        return undefined;
+    }
+    await prisma.product.update({
+        where: {
+            id: id,
+        },
+        data: {
+            name: name,
+            price: price,
+        },
+    });
+    return prisma.product.findUnique({
+        where: {
+            id: id,
+        },
+    });
+}
+
+
+// export const updateProductById = (
+//     id: number,
+//     name: string,
+//     price: number
   
-) => {   
-  const product = products.find(
-  (product) => product.id === id);
+// ) => {   
+//   const product = products.find(
+//   (product) => product.id === id);
  
-  if (!product) {
-    return undefined;
-  }
+//   if (!product) {
+//     return undefined;
+//   }
 
-  product.name = name;
-  product.price = price;
+//   product.name = name;
+//   product.price = price;
 
-  return product;
-
-    
-};
+//   return product;    
+// };
 
 
 
