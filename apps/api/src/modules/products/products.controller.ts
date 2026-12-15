@@ -1,6 +1,8 @@
 import { Request, Response } from "express";
 import { getAllProducts, findProductById, addProduct, deleteProductById, updateProductById, } from "./products.service.js";
 import { request } from "node:http";
+import { createProductSchema, productIdSchema } from "../../validators/product.validator.js";
+
 
 export const getProducts = async (
   _request: Request,
@@ -14,12 +16,18 @@ export const getProducts = async (
   request: Request,
   response: Response
 ) => {  
-    const id = Number(request.params.id);
-        if (Number.isNaN(id) ||  id <= 0) {
-        return response.status(400).json({
-                message: "Invalid product id",
-     });
+    const idResult = productIdSchema.safeParse(
+    Number(request.params.id)
+    );
+
+    if (!idResult.success) {
+    return response.status(400).json({
+        message: "Invalid product id",
+    });
     }
+
+    const id = idResult.data;
+
     const product = await findProductById(id);
     if (!product) {
       return response.status(404).json({
@@ -32,12 +40,16 @@ export const createProduct = async (
     request: Request,
     response: Response
 ) => {
-    const { name, price } = request.body;
-    if (!name || !price) {
-        return response.status(400).json({
-            message: "Name and price are required",
-        });
-    }
+        const result = createProductSchema.safeParse(
+        request.body
+        );
+        if (!result.success) {
+            return response.status(400).json({
+                errors: result.error.issues,
+            });
+        }
+
+     const { name, price } = result.data;
     response.status(201).json(await addProduct(name, price));
 }
 
@@ -45,12 +57,17 @@ export const deleteProduct = async (
   request: Request,
   response: Response
 ) => {
-  const id = Number(request.params.id);
-    if (Number.isNaN(id) || id <= 0) {
-        return response.status(400).json({
-            message: "Invalid product id",
-        });
+      const idResult = productIdSchema.safeParse(
+    Number(request.params.id)
+    );
+
+    if (!idResult.success) {
+    return response.status(400).json({
+        message: "Invalid product id",
+    });
     }
+
+    const id = idResult.data;
     const product = await findProductById(id);
     if (!product) {
         return response.status(404).json({
@@ -64,13 +81,29 @@ export const updateProduct = async (
   request: Request,
   response: Response
 ) => {
-  const id = Number(request.params.id);
-    if (Number.isNaN(id) || id <= 0) {
-        return response.status(400).json({
-            message: "Invalid product id",
-        });
+      const idResult = productIdSchema.safeParse(
+    Number(request.params.id)
+    );
+
+    if (!idResult.success) {
+    return response.status(400).json({
+        message: "Invalid product id",
+    });
     }
-    const { name, price } = request.body;
+
+    const id = idResult.data;
+    const result = createProductSchema.safeParse(
+        request.body
+        );
+        if (!result.success) {
+            return response.status(400).json({
+                errors: result.error.issues,
+            });
+        }
+
+     const { name, price } = result.data;
+   
+  
     const product = await findProductById(id);
     if (!product) {
         return response.status(404).json({
