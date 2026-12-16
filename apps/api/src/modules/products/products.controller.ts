@@ -22,7 +22,7 @@ export const getProducts = async (
 
     if (!idResult.success) {
     return response.status(400).json({
-        message: "Invalid product id",
+        errors: idResult.error.issues,
     });
     }
 
@@ -63,7 +63,7 @@ export const deleteProduct = async (
 
     if (!idResult.success) {
     return response.status(400).json({
-        message: "Invalid product id",
+        errors: idResult.error.issues,
     });
     }
 
@@ -87,7 +87,7 @@ export const updateProduct = async (
 
     if (!idResult.success) {
     return response.status(400).json({
-        message: "Invalid product id",
+        errors: idResult.error.issues,
     });
     }
 

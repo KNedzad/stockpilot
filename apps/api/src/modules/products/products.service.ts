@@ -78,24 +78,3 @@ export const updateProductById = async (
 }
 
 
-// export const updateProductById = (
-//     id: number,
-//     name: string,
-//     price: number
-  
-// ) => {   
-//   const product = products.find(
-//   (product) => product.id === id);
- 
-//   if (!product) {
-//     return undefined;
-//   }
-
-//   product.name = name;
-//   product.price = price;
-
-//   return product;    
-// };
-
-
-
