@@ -1,8 +1,7 @@
 import { Request, Response } from "express";
 import { getAllProducts, findProductById, addProduct, deleteProductById, updateProductById, } from "./products.service.js";
-import { request } from "node:http";
 import { createProductSchema, productIdSchema } from "../../validators/product.validator.js";
-
+import { validateProductId } from "../../middlewares/validateParams.middleware.js";
 
 export const getProducts = async (
   _request: Request,
@@ -12,21 +11,13 @@ export const getProducts = async (
 
   response.json(products);  
 };
- export const getProductsById = async (
+
+export const getProductsById = async (
   request: Request,
   response: Response
 ) => {  
-    const idResult = productIdSchema.safeParse(
-    Number(request.params.id)
-    );
-
-    if (!idResult.success) {
-    return response.status(400).json({
-        errors: idResult.error.issues,
-    });
-    }
-
-    const id = idResult.data;
+    
+    const id =  Number(request.params.id);
 
     const product = await findProductById(id);
     if (!product) {
@@ -36,38 +27,24 @@ export const getProducts = async (
     }
     response.json(product);
 }
-export const createProduct = async (
-    request: Request,
-    response: Response
-) => {
-        const result = createProductSchema.safeParse(
-        request.body
-        );
-        if (!result.success) {
-            return response.status(400).json({
-                errors: result.error.issues,
-            });
-        }
 
-     const { name, price } = result.data;
-    response.status(201).json(await addProduct(name, price));
-}
+export const createProduct = async (
+  request: Request,
+  response: Response
+) => {
+  const { name, price } = request.body;
+
+  response.status(201).json(
+    await addProduct(name, price)
+  );
+};
 
 export const deleteProduct = async (
   request: Request,
   response: Response
 ) => {
-      const idResult = productIdSchema.safeParse(
-    Number(request.params.id)
-    );
+    const id =  Number(request.params.id);
 
-    if (!idResult.success) {
-    return response.status(400).json({
-        errors: idResult.error.issues,
-    });
-    }
-
-    const id = idResult.data;
     const product = await findProductById(id);
     if (!product) {
         return response.status(404).json({
@@ -81,28 +58,8 @@ export const updateProduct = async (
   request: Request,
   response: Response
 ) => {
-      const idResult = productIdSchema.safeParse(
-    Number(request.params.id)
-    );
-
-    if (!idResult.success) {
-    return response.status(400).json({
-        errors: idResult.error.issues,
-    });
-    }
-
-    const id = idResult.data;
-    const result = createProductSchema.safeParse(
-        request.body
-        );
-        if (!result.success) {
-            return response.status(400).json({
-                errors: result.error.issues,
-            });
-        }
-
-     const { name, price } = result.data;
-   
+    const id = Number(request.params.id);
+    const { name, price } = request.body;      
   
     const product = await findProductById(id);
     if (!product) {
