@@ -1,8 +1,9 @@
 import { Request, Response, NextFunction } from "express";
+import { z } from "zod";
 
 
 export const validate = (
-  schema: any
+  schema: z.ZodType
 ) => {
   return (
     request: Request,
