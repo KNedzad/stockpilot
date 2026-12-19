@@ -1,6 +1,11 @@
+
 {
   "name": "stockpilot",
   "private": true,
   "version": "1.0.0",
-  "type": "module"
+  "type": "module",
+  "overrides": {
+  "effect": "3.22.1"
+}
+  
 }
