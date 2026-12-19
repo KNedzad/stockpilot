@@ -2,6 +2,7 @@ import { it, expect, vi } from "vitest";
 import request from "supertest";
 import app from "./app.js";
 import {getAllProducts, findProductById, addProduct, updateProductById, deleteProductById} from "./modules/products/products.service.js";
+import { response } from "express";
 
 
 const mockProducts = [
@@ -85,12 +86,7 @@ it("should update a product", async () => {
       name: "Laptop Updated",
       price: 1200,
     });
-console.log("STATUS:", response.status);
-console.log("BODY:", response.body);
-console.log(
-  "UPDATE CALLS:",
-  vi.mocked(updateProductById).mock.calls
-);
+
   expect(response.status).toBe(200);
 
   expect(response.body).toEqual(updatedProduct);
@@ -118,4 +114,26 @@ it("should delete a product", async () => {
 
   expect(deleteProductById).toHaveBeenCalledWith(1);
 
+});
+
+it("should return 400 for invalid product data", async () => {
+     const response = await request(app)
+  .post("/products")
+  .send({
+    name: "Monitor",
+    price: -250,
+  });
+ 
+    expect(response.status).toBe(400);
+    expect(addProduct).not.toHaveBeenCalled();
+});
+
+it("should return 404 when product does not exist", async () => {
+
+  vi.mocked(findProductById)
+  .mockResolvedValue(null);
+
+  const response = await request(app).get("/products/999");
+
+  expect(response.status).toBe(404);
 });
