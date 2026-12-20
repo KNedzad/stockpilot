@@ -17,6 +17,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [editingId, setEditingId] = useState<number | null>(null);
 useEffect(() => {
   fetch("http://localhost:3000/products")
     .then((response) => response.json())
@@ -97,6 +98,84 @@ const handleDeleteProduct = async (id: number) => {
 }
 
 };
+const handleEditProduct = (product: Product) => {
+
+  setEditingId(product.id);
+  setName(product.name);
+  setPrice(product.price.toString());
+
+};
+const handleUpdateProduct = async () => {
+  if (editingId === null || isLoading) return;
+
+  // Validacija
+  if (name.trim().length < 3) {
+    setError("Product name must have at least 3 characters!");
+    setSuccess("");
+    return;
+  }
+
+  if (Number(price) <= 0) {
+    setError("Price must be greater than 0!");
+    setSuccess("");
+    return;
+  }
+
+  setIsLoading(true);
+
+  try {
+    const response = await fetch(
+      `http://localhost:3000/products/${editingId}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          price: Number(price),
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to update product!");
+    }
+
+    const updatedProduct: Product = await response.json();
+
+    setProducts((prevProducts) =>
+      prevProducts.map((product) =>
+        product.id === updatedProduct.id
+          ? updatedProduct
+          : product
+      )
+    );
+
+    setEditingId(null);
+    setName("");
+    setPrice("");
+
+    setSuccess("Product successfully updated!");
+    setError("");
+
+  } catch (error) {
+    console.error("Update error:", error);
+
+    setError("Failed to update product!");
+    setSuccess("");
+
+  } finally {
+    setIsLoading(false);
+  }
+};
+const handleCancelEdit = () => {
+  setEditingId(null);
+  setName("");
+  setPrice("");
+  setError("");
+  setSuccess("");
+};
   return (
     <div>
       <Header title="StockPilot Dashboard" />
@@ -118,7 +197,21 @@ const handleDeleteProduct = async (id: number) => {
             onChange={(e) => setName(e.target.value)} placeholder="Product Name"/>
             <input type="number" value={price}
             onChange={(e) => setPrice(Number(e.target.value))} placeholder="Price"/>
-            <button onClick={handleAddProduct} disabled={isLoading}>Add Product</button>
+            {editingId === null ? (
+                  <button onClick={handleAddProduct} disabled={isLoading}>
+                    Add Product
+                  </button>
+                ) : (
+                  <button onClick={handleUpdateProduct} disabled={isLoading}>
+                    Update Product
+                  </button>
+                  
+                )
+            }
+            {editingId !== null && (<button onClick={handleCancelEdit}>
+                Cancel Edit
+              </button>)
+            }
             {error && <p className="red">{error}</p>}
             {success && <p className="green">{success}</p>}
 
@@ -128,6 +221,9 @@ const handleDeleteProduct = async (id: number) => {
                 <p>Price: € {product.price.toFixed(2)}</p>
                 <button onClick={() => handleDeleteProduct(product.id)}>
                   Delete
+                </button>
+                <button onClick={() => handleEditProduct(product)}>
+                  Edit
                 </button>
               </div>
             ))}
