@@ -5,7 +5,7 @@ import "./App.css";
 import ProductList from "./components/ProductList";
 import ProductForm from "./components/ProductForm";
 import { getProducts, createProduct, updateProduct, deleteProduct } from "./services/products.api";
-
+import { useProducts } from "./hooks/useProducts";
 type Product = {
   id: number;
   name: string;
@@ -14,7 +14,7 @@ type Product = {
 
 function App() {
   const [count, setCount] = useState(0);
-  const [products, setProducts] = useState<Product[]>([]);
+  const { products, setProducts, removeProduct, addProduct, editProduct } = useProducts();
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -22,12 +22,7 @@ function App() {
   const [success, setSuccess] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  useEffect(() => {
-    getProducts()
-      .then((data) => setProducts(data))
-      .catch((error) => console.error(error));
-  }, []);
-
+ 
 const handleAddProduct = async () => {
   if (isLoading) return;
   if (name.trim().length < 3) {
@@ -43,10 +38,7 @@ const handleAddProduct = async () => {
   setIsLoading(true);
 
   try {
-    const newProduct = await createProduct(name, Number(price));
-
-      setProducts((prevProducts) => [...prevProducts, newProduct]);
-
+   await addProduct(name, Number(price));
       setName("");
       setPrice("");
 
@@ -71,21 +63,16 @@ const handleDeleteProduct = async (id: number) => {
   }
 
   try {
-    await deleteProduct(id);
+  await removeProduct(id);
 
-    setProducts((prevProducts) =>
-      prevProducts.filter((product) => product.id !== id)
-    );
+  setSuccess("Product successfully deleted!");
+  setError("");
 
-    setSuccess("Product successfully deleted!");
-    setError("");
-
-  } catch (error) {
-    console.error("Delete error:", error);
-
-    setError("Failed to delete product!");
-    setSuccess("");
-  }
+} catch (error) {
+  console.error(error);
+  setError("Failed to delete product!");
+  setSuccess("");
+}
 };
 
 const handleEditProduct = (product: Product) => {
@@ -114,16 +101,9 @@ const handleUpdateProduct = async () => {
   setIsLoading(true);
 
   try {
-    
-  const updatedProduct = await updateProduct(editingId, name, Number(price));
+    await editProduct(editingId, name, Number(price));
 
-    setProducts((prevProducts) =>
-      prevProducts.map((product) =>
-        product.id === updatedProduct.id
-          ? updatedProduct
-          : product
-      )
-    );
+ 
 
     setEditingId(null);
     setName("");
