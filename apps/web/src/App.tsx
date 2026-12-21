@@ -2,6 +2,9 @@ import { useState, useEffect } from "react";
 import { Header }  from "./components/Header";
 import { Sidebar }  from "./components/Sidebar";
 import "./App.css";
+import ProductList from "./components/ProductList";
+import type { Product } from "./types/Product";
+import ProductForm from "./components/ProductForm";
 
 type Product = {
   id: number;
@@ -190,43 +193,29 @@ const handleCancelEdit = () => {
           <button onClick={() => setCount(count > 0 ? count - 1 : 0)}>Decrement</button>
           <p>Total products: {products.length}</p>
           <h2>Products</h2>
-          <div>
-           
-            <h3>Add New Product</h3>
-            <input type="text" value={name}
-            onChange={(e) => setName(e.target.value)} placeholder="Product Name"/>
-            <input type="number" value={price}
-            onChange={(e) => setPrice(Number(e.target.value))} placeholder="Price"/>
-            {editingId === null ? (
-                  <button onClick={handleAddProduct} disabled={isLoading}>
-                    Add Product
-                  </button>
-                ) : (
-                  <button onClick={handleUpdateProduct} disabled={isLoading}>
-                    Update Product
-                  </button>
-                  
-                )
-            }
-            {editingId !== null && (<button onClick={handleCancelEdit}>
-                Cancel Edit
-              </button>)
-            }
-            {error && <p className="red">{error}</p>}
-            {success && <p className="green">{success}</p>}
+          <div>           
+           <ProductForm
+  name={name}
+  price={price}
+  setName={setName}
+  setPrice={setPrice}
+  editingId={editingId}
+  isLoading={isLoading}
+  onAdd={handleAddProduct}
+  onUpdate={handleUpdateProduct}
+  onCancel={handleCancelEdit}
+  success={success}
+  error={error}
+/>
 
-            {products.map((product) => (
-              <div key={product.id}>
-                <h5>{product.name}</h5>
-                <p>Price: € {product.price.toFixed(2)}</p>
-                <button onClick={() => handleDeleteProduct(product.id)}>
-                  Delete
-                </button>
-                <button onClick={() => handleEditProduct(product)}>
-                  Edit
-                </button>
-              </div>
-            ))}
+           
+         
+
+            <ProductList
+              products={products}
+              onDelete={handleDeleteProduct}
+              onEdit={handleEditProduct}
+            />
           </div>
         </main>
       </div>
