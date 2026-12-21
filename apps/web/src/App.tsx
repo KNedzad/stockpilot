@@ -3,8 +3,8 @@ import { Header }  from "./components/Header";
 import { Sidebar }  from "./components/Sidebar";
 import "./App.css";
 import ProductList from "./components/ProductList";
-import type { Product } from "./types/Product";
 import ProductForm from "./components/ProductForm";
+import { getProducts, createProduct, updateProduct, deleteProduct } from "./services/products.api";
 
 type Product = {
   id: number;
@@ -21,16 +21,12 @@ function App() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
-useEffect(() => {
-  fetch("http://localhost:3000/products")
-    .then((response) => response.json())
-    .then((data) => {
-    setProducts(data);
-    })
-    .catch((error) => {
-      console.error("API Error:", error);
-    });
-}, []);
+
+  useEffect(() => {
+    getProducts()
+      .then((data) => setProducts(data))
+      .catch((error) => console.error(error));
+  }, []);
 
 const handleAddProduct = async () => {
   if (isLoading) return;
@@ -47,30 +43,19 @@ const handleAddProduct = async () => {
   setIsLoading(true);
 
   try {
-    const response = await fetch("http://localhost:3000/products", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-   body: JSON.stringify({ name, price })
-  });
-   const newProduct = await response.json();
-   setProducts((prevProducts) => [...prevProducts,
-   newProduct
-    ]);
-  
-  setName("");
-  setPrice("");  
-  setSuccess("Product successfully created!");
-  setError("");
-  setIsLoading(false);
-  console.log(response.status);
+    const newProduct = await createProduct(name, Number(price));
 
-  } catch (error) {
-    console.error("Error:", error);
+      setProducts((prevProducts) => [...prevProducts, newProduct]);
+
+      setName("");
+      setPrice("");
+
+      setSuccess("Product successfully created!");
+      setError("");
+  } catch (error) {  
+    console.error(error);
     setError("Failed to create product!");
     setSuccess("");
-
   } finally {
     setIsLoading(false);
   }
@@ -84,23 +69,25 @@ const handleDeleteProduct = async (id: number) => {
   if (!confirmed) {
     return;
   }
- 
-  const response = await fetch("http://localhost:3000/products/" + id, {
-    method: "DELETE",
-    headers: {
-      "Content-Type": "application/json",
-    },   
-  });
-  if (response.ok) {
-  setProducts((prevProducts) =>
-    prevProducts.filter((product) => product.id !== id)
-  );
 
-  setSuccess("Product successfully deleted!");
-  setError("");
-}
+  try {
+    await deleteProduct(id);
 
+    setProducts((prevProducts) =>
+      prevProducts.filter((product) => product.id !== id)
+    );
+
+    setSuccess("Product successfully deleted!");
+    setError("");
+
+  } catch (error) {
+    console.error("Delete error:", error);
+
+    setError("Failed to delete product!");
+    setSuccess("");
+  }
 };
+
 const handleEditProduct = (product: Product) => {
 
   setEditingId(product.id);
@@ -127,25 +114,8 @@ const handleUpdateProduct = async () => {
   setIsLoading(true);
 
   try {
-    const response = await fetch(
-      `http://localhost:3000/products/${editingId}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          price: Number(price),
-        }),
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to update product!");
-    }
-
-    const updatedProduct: Product = await response.json();
+    
+  const updatedProduct = await updateProduct(editingId, name, Number(price));
 
     setProducts((prevProducts) =>
       prevProducts.map((product) =>
@@ -195,21 +165,18 @@ const handleCancelEdit = () => {
           <h2>Products</h2>
           <div>           
            <ProductForm
-  name={name}
-  price={price}
-  setName={setName}
-  setPrice={setPrice}
-  editingId={editingId}
-  isLoading={isLoading}
-  onAdd={handleAddProduct}
-  onUpdate={handleUpdateProduct}
-  onCancel={handleCancelEdit}
-  success={success}
-  error={error}
-/>
-
-           
-         
+              name={name}
+              price={price}
+              setName={setName}
+              setPrice={setPrice}
+              editingId={editingId}
+              isLoading={isLoading}
+              onAdd={handleAddProduct}
+              onUpdate={handleUpdateProduct}
+              onCancel={handleCancelEdit}
+              success={success}
+              error={error}
+            />        
 
             <ProductList
               products={products}
