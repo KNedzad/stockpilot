@@ -1,12 +1,391 @@
+/* ===== STOCKPILOT ERP ===== */
+
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1e293b;
+  background: #f1f5f9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+/* ===== LAYOUT ===== */
 
 .layout {
   display: flex;
-  background-color: #e2dddd;
+  min-height: calc(100vh - 70px);
 }
+
+.layout main {
+  flex: 1;
+  padding: 32px;
+  min-width: 0;
+  max-width: 1400px;
+}
+
+/* ===== HEADINGS ===== */
+
+h2 {
+  color: #0f172a;
+  margin-bottom: 24px;
+}
+
+h3 {
+  color: #334155;
+  margin-bottom: 18px;
+}
+
+h5 {
+  font-size: 17px;
+  margin: 0 0 10px;
+}
+
+/* ===== PRODUCT FORM ===== */
+
+main input {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+  color: #1e293b;
+}
+
+main input:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+/* ===== BUTTONS ===== */
+
+main button {
+  padding: 10px 18px;
+  margin: 5px 8px 5px 0;
+  border: none;
+  border-radius: 7px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+main button:hover {
+  background: #1d4ed8;
+}
+
+main button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* ===== PRODUCT CARDS ===== */
+
+/* Works with current ProductList markup */
+
+main h5 {
+  color: #0f172a;
+}
+
+main h5 + p {
+  color: #475569;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Product containers */
+
+main div:has(> h5) {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 14px 0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  transition: box-shadow 0.2s;
+}
+
+main div:has(> h5):hover {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+}
+
+/* ===== PRODUCT ACTIONS ===== */
+
+main div:has(> h5) button:first-of-type {
+  background: #dc2626;
+}
+
+main div:has(> h5) button:first-of-type:hover {
+  background: #b91c1c;
+}
+
+main div:has(> h5) button:last-of-type {
+  background: #475569;
+}
+
+main div:has(> h5) button:last-of-type:hover {
+  background: #334155;
+}
+
+/* ===== MESSAGES ===== */
+
 .red {
-  color: red;
+  color: #b91c1c;
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  padding: 12px 16px;
+  border-radius: 8px;
+  max-width: 420px;
+  font-weight: 500;
 }
 
 .green {
-  color: green;
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #bbf7d0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  max-width: 420px;
+  font-weight: 500;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .layout main {
+    padding: 18px;
+  }
+
+  main input {
+    max-width: 100%;
+  }
+}
+/* ===== STOCKPILOT SIDEBAR ===== */
+
+.layout aside,
+.layout sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 24px 16px;
+}
+
+/* Remove list bullets */
+
+.layout aside ul,
+.layout nav ul,
+.layout sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* Menu items */
+
+.layout aside li,
+.layout nav li,
+.layout sidebar li {
+  margin-bottom: 8px;
+}
+
+/* Menu links */
+
+.layout aside a,
+.layout nav a,
+.layout sidebar a {
+  display: block;
+  padding: 12px 16px;
+  color: #cbd5e1;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+/* Hover effect */
+
+.layout aside a:hover,
+.layout nav a:hover,
+.layout sidebar a:hover {
+  background: #1e293b;
+  color: white;
+}
+
+/* Active menu item */
+
+.layout aside a.active,
+.layout nav a.active,
+.layout sidebar a.active {
+  background: #2563eb;
+  color: white;
+}
+
+/* Sidebar heading */
+
+.layout aside h3,
+.layout nav h3 {
+  color: white;
+  margin-bottom: 24px;
+  font-size: 18px;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .layout aside,
+  .layout sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+}
+/* ===== SIDEBAR FIX ===== */
+
+.layout > nav,
+.layout > aside,
+.layout > .sidebar {
+  width: 240px;
+  min-width: 240px;
+  min-height: 100%;
+  padding: 25px 15px;
+  background: #0f172a;
+  color: white;
+  border-radius: 0;
+}
+
+/* Navigation list */
+
+.layout nav ul,
+.layout aside ul,
+.layout .sidebar ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Navigation items */
+
+.layout nav li,
+.layout aside li,
+.layout .sidebar li {
+  margin-bottom: 8px;
+}
+
+/* Navigation links */
+
+.layout nav a,
+.layout aside a,
+.layout .sidebar a {
+  display: block;
+  padding: 13px 16px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+/* Hover */
+
+.layout nav a:hover,
+.layout aside a:hover,
+.layout .sidebar a:hover {
+  background: #1e293b;
+  color: white;
+}
+
+/* Active link */
+
+.layout nav a.active,
+.layout aside a.active,
+.layout .sidebar a.active {
+  background: #2563eb;
+  color: white;
+}
+
+/* ===== HEADER FIX ===== */
+
+header h1 {
+  font-size: 28px;
+  margin: 0;
+  font-weight: 700;
+}
+
+/* ===== CONTENT ALIGNMENT ===== */
+
+.layout main {
+  text-align: left;
+  padding: 30px;
+}
+
+/* ===== RESPONSIVE ===== */
+
+@media (max-width: 768px) {
+  .layout > nav,
+  .layout > aside,
+  .layout > .sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+}
+/* ===== SIDEBAR ===== */
+
+.sidebar {
+  width: 240px;
+  min-width: 240px;
+  background: #0f172a;
+  padding: 25px 15px;
+  color: #cbd5e1;
+}
+
+.sidebar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar li {
+  padding: 14px 18px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: default;
+  transition: background 0.2s;
+}
+
+.sidebar li:hover {
+  background: #1e293b;
+  color: white;
+}
+
+/* Products is our current module */
+
+.sidebar li:nth-child(2) {
+  background: #2563eb;
+  color: white;
+}
+
+/* Mobile */
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 100%;
+    min-width: 0;
+  }
 }

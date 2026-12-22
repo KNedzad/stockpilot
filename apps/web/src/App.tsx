@@ -1,20 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Header }  from "./components/Header";
 import { Sidebar }  from "./components/Sidebar";
 import "./App.css";
 import ProductList from "./components/ProductList";
 import ProductForm from "./components/ProductForm";
-import { getProducts, createProduct, updateProduct, deleteProduct } from "./services/products.api";
 import { useProducts } from "./hooks/useProducts";
-type Product = {
-  id: number;
-  name: string;
-  price: number;
-}; 
+import type { Product } from "./types/Product";
+import { validateProduct } from "./validators/product.validator";
 
 function App() {
-  const [count, setCount] = useState(0);
-  const { products, setProducts, removeProduct, addProduct, editProduct } = useProducts();
+  
+  const { products, removeProduct, addProduct, editProduct } = useProducts();
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -25,16 +21,14 @@ function App() {
  
 const handleAddProduct = async () => {
   if (isLoading) return;
-  if (name.trim().length < 3) {
-    setError("Product name must have at least 3 characters!");
-    setSuccess("");
-    return;
-  }
-  if (Number(price) <= 0) {
-    setError("Price must be greater than 0!");
-    setSuccess("");
-    return;
-  }
+const validationError = validateProduct(name, Number(price));
+
+if (validationError) {
+  setError(validationError);
+  setSuccess("");
+  return;
+}
+
   setIsLoading(true);
 
   try {
@@ -85,25 +79,18 @@ const handleEditProduct = (product: Product) => {
 const handleUpdateProduct = async () => {
   if (editingId === null || isLoading) return;
 
-  // Validacija
-  if (name.trim().length < 3) {
-    setError("Product name must have at least 3 characters!");
-    setSuccess("");
-    return;
-  }
+  const validationError = validateProduct(name, Number(price));
 
-  if (Number(price) <= 0) {
-    setError("Price must be greater than 0!");
-    setSuccess("");
-    return;
-  }
+    if (validationError) {
+      setError(validationError);
+      setSuccess("");
+      return;
+    }
 
   setIsLoading(true);
 
   try {
-    await editProduct(editingId, name, Number(price));
-
- 
+    await editProduct(editingId, name, Number(price)); 
 
     setEditingId(null);
     setName("");
@@ -129,6 +116,8 @@ const handleCancelEdit = () => {
   setError("");
   setSuccess("");
 };
+
+
   return (
     <div>
       <Header title="StockPilot Dashboard" />
@@ -138,11 +127,9 @@ const handleCancelEdit = () => {
 
         <main>
           <p>Welcome to StockPilot</p>
-          <p>Products count: {count}</p>
-          <button onClick={() => setCount(count + 1)}>Increment</button>
-          <button onClick={() => setCount(count > 0 ? count - 1 : 0)}>Decrement</button>
+         
           <p>Total products: {products.length}</p>
-          <h2>Products</h2>
+          
           <div>           
            <ProductForm
               name={name}
@@ -157,7 +144,7 @@ const handleCancelEdit = () => {
               success={success}
               error={error}
             />        
-
+            <h2>Products</h2>
             <ProductList
               products={products}
               onDelete={handleDeleteProduct}
