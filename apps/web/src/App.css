@@ -298,6 +298,7 @@ main div:has(> h5) button:last-of-type:hover {
   color: #cbd5e1;
   text-decoration: none;
   font-weight: 500;
+  border: 1px #f1f5f9;
 }
 
 /* Hover */
@@ -351,6 +352,7 @@ header h1 {
   background: #0f172a;
   padding: 25px 15px;
   color: #cbd5e1;
+  
 }
 
 .sidebar ul {
@@ -367,6 +369,7 @@ header h1 {
   font-weight: 500;
   cursor: default;
   transition: background 0.2s;
+  border: #cbd5e1 1px solid;
 }
 
 .sidebar li:hover {
