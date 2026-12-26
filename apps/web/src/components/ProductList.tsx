@@ -16,6 +16,7 @@ const ProductList = ({
         <div key={product.id}>
           <h5>{product.name}</h5>
           <p>Price: € {product.price.toFixed(2)}</p>
+          <p>Category: {product.category?.name ?? "Uncategorized"}</p>
  
           <button onClick={() => onDelete(product.id)}>
             Delete
