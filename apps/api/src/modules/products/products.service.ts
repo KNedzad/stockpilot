@@ -2,7 +2,11 @@ import { prisma } from "../../prisma/prisma.js";
 
 
 export const getAllProducts = async () => {
-  return prisma.product.findMany();
+  return prisma.product.findMany({
+    include: {
+      category: true,
+    },
+  });
 };
 
 export const findProductById = async (
