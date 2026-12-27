@@ -1,14 +1,29 @@
+import { NavLink } from "react-router";
+
 export function Sidebar() {
-    return (
-<nav>
-  <ul>
-    <li>Dashboard</li>
-    <li>Products</li>
-    <li>Categories</li>
-    <li>Settings</li>
-  </ul>
-</nav>
-    )
-} 
+  return (
+    <nav className="sidebar">
+      <ul>
+        <li>
+          <NavLink to="/" end>
+            Dashboard
+          </NavLink>
+        </li>
+
+        <li>
+          <NavLink to="/products">
+            Products
+          </NavLink>
+        </li>
+
+        <li>
+          <NavLink to="/categories">
+            Categories
+          </NavLink>
+        </li>
+      </ul>
+    </nav>
+  );
+}
   
 
