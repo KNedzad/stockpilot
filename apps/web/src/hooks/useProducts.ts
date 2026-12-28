@@ -28,17 +28,18 @@ export const useProducts = () => {
     prevProducts.filter((product) => product.id !== id));
  
     };
-    const addProduct = async (name: string, price: number) => {
-    const newProduct = await createProduct(name, price);
+    const addProduct = async (name: string, price: number, categoryId: number | null) => {
+    const newProduct = await createProduct(name, price, categoryId);
 
     setProducts((prevProducts) => [...prevProducts, newProduct]);
     };
     const editProduct = async (
     id: number,
     name: string,
-    price: number
+    price: number,
+    categoryId: number | null
     ) => {
-    const updatedProduct = await updateProduct(id, name, Number(price));
+    const updatedProduct = await updateProduct(id, name, Number(price), categoryId);
 
     setProducts((prevProducts) =>
       prevProducts.map((product) =>
@@ -48,7 +49,6 @@ export const useProducts = () => {
       )
     );
 
-    // Ovde ažuriraj products state pomoću map()
     };
 
     return {

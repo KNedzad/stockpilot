@@ -4,6 +4,7 @@ import type { Product } from "../types/Product";
 import { validateProduct } from "../validators/product.validator";
 import ProductForm from "../components/ProductForm";
 import ProductList from "../components/ProductList";
+import { useCategories } from "../hooks/useCategories";
 
 
 const ProductsPage = () => {
@@ -15,8 +16,10 @@ const { products, removeProduct, addProduct, editProduct } = useProducts();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const { categories } = useCategories();
+  const [categoryId, setCategoryId] = useState<string>("");
 
-  const handleAddProduct = async () => {
+const handleAddProduct = async () => {
   if (isLoading) return;
 const validationError = validateProduct(name, Number(price));
 
@@ -29,9 +32,10 @@ if (validationError) {
   setIsLoading(true);
 
   try {
-   await addProduct(name, Number(price));
+   await addProduct(name, Number(price), categoryId === "" ? null : Number(categoryId));
       setName("");
       setPrice("");
+      setCategoryId("");
 
       setSuccess("Product successfully created!");
       setError("");
@@ -71,6 +75,7 @@ const handleEditProduct = (product: Product) => {
   setEditingId(product.id);
   setName(product.name);
   setPrice(product.price.toString());
+  setCategoryId(product.categoryId?.toString() ?? "");
 
 };
 const handleUpdateProduct = async () => {
@@ -87,11 +92,12 @@ const handleUpdateProduct = async () => {
   setIsLoading(true);
 
   try {
-    await editProduct(editingId, name, Number(price)); 
+    await editProduct(editingId, name, Number(price),  categoryId === "" ? null : Number(categoryId)); 
 
     setEditingId(null);
     setName("");
     setPrice("");
+    setCategoryId("");
 
     setSuccess("Product successfully updated!");
     setError("");
@@ -114,7 +120,6 @@ const handleCancelEdit = () => {
   setSuccess("");
 };
 
-
  return (
   <div>
     <h2>Products</h2>
@@ -133,6 +138,10 @@ const handleCancelEdit = () => {
       onCancel={handleCancelEdit}
       success={success}
       error={error}
+      categories={categories}
+      categoryId={categoryId}
+      setCategoryId={setCategoryId}
+
     />
 
     <ProductList

@@ -32,10 +32,10 @@ export const createProduct = async (
   request: Request,
   response: Response
 ) => {
-  const { name, price } = request.body;
+  const { name, price, categoryId } = request.body;
 
   response.status(201).json(
-    await addProduct(name, price)
+    await addProduct(name, price, categoryId)
   );
 };
 
@@ -59,7 +59,7 @@ export const updateProduct = async (
   response: Response
 ) => {
     const id = Number(request.params.id);
-    const { name, price } = request.body;      
+    const { name, price, categoryId } = request.body;      
   
     const product = await findProductById(id);
     if (!product) {
@@ -67,6 +67,6 @@ export const updateProduct = async (
             message: "Product not found",
         });
     }
-    response.json(await updateProductById(id, name, price));
+    response.json(await updateProductById(id, name, price,categoryId));
 }
 

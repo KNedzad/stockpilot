@@ -13,7 +13,8 @@ export const getProducts = async (): Promise<Product[]> => {
 
 export const createProduct = async (
   name: string,
-  price: number
+  price: number,
+  categoryId: number | null
 ): Promise<Product> => {
 
   const response = await fetch("http://localhost:3000/products", {
@@ -21,7 +22,7 @@ export const createProduct = async (
     headers: {
       "Content-Type": "application/json",
     },
-   body: JSON.stringify({ name, price })
+   body: JSON.stringify({ name, price, categoryId })
   });
   if (!response.ok) {
     throw new Error("Failed to create product");
@@ -33,7 +34,8 @@ export const createProduct = async (
 export const updateProduct = async (
   id: number,
   name: string,
-  price: number
+  price: number,
+  categoryId: number | null
 ): Promise<Product> => {
 
    const response = await fetch(
@@ -46,6 +48,7 @@ export const updateProduct = async (
         body: JSON.stringify({
           name: name.trim(),
           price: Number(price),
+          categoryId : categoryId
         }),
       }
     );

@@ -21,13 +21,18 @@ export const findProductById = async (
 
 export const addProduct = async (
   name: string,
-  price: number
+  price: number,
+  categoryId?: number | null
 ) => {
   const newProduct = await prisma.product.create({
     data: {
         name,
         price,
+        ...(categoryId !== undefined ? { categoryId } : {})
     },
+    include: {
+      category: true
+    }
   });   
   return newProduct;
 }
@@ -55,7 +60,8 @@ export const deleteProductById = async (
 export const updateProductById = async (
   id: number,
   name: string,
-    price: number
+  price: number,
+  categoryId?: number | null
 ) => {
     const product = await prisma.product.findUnique({
         where: {    
@@ -72,12 +78,19 @@ export const updateProductById = async (
         data: {
             name: name,
             price: price,
+             ...(categoryId !== undefined ? { categoryId } : {})
         },
+         include: {
+            category: true
+          }
     });
     return prisma.product.findUnique({
         where: {
             id: id,
         },
+         include: {
+          category: true
+        }
     });
 }
 
