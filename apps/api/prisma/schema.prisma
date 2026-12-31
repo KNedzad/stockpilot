@@ -18,6 +18,33 @@ model Product {
   name       String
   price      Float
 
+  stock      Stock?
+
   categoryId Int?
   category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  movements  StockMovement[]
+}
+
+model Stock {
+  id        Int     @id @default(autoincrement())
+  quantity  Int     @default(0)
+
+  productId Int     @unique
+  product   Product @relation(fields: [productId], references: [id])
+}
+
+model StockMovement {
+  id        Int      @id @default(autoincrement())
+  quantity  Int
+  type      StockMovementType
+  createdAt DateTime @default(now())
+
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+}
+
+enum StockMovementType {
+  IN
+  OUT
 }
